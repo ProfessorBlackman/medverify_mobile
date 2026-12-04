@@ -8,7 +8,7 @@ import '../services/about_service.dart';
 import 'privacy_policy_screen.dart';
 
 const _fdaWebsite = 'https://fdaghana.gov.gh/';
-const _companyWebsite = 'https://versatechq,com/';
+const _companyWebsite = 'https://versatechq.com/';
 const _supportEmail = 'medverify@versatechq.com';
 
 class AboutScreen extends StatefulWidget {

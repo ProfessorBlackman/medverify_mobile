@@ -9,8 +9,9 @@ String backendUrl = "https://medverify-api.twerk.cc";
 const bool photoAndBarcodeEnabled = false;
 
 // The "Scan Barcode" / "Add Photos" buttons on a result, which is how that
-// data gets collected. Contributions now wait for staff review before going
-// live. Only turn this on in a build released *after* the backend with the
-// review queue is deployed and the backfill has run — against the old
-// backend, a contributed barcode goes live with no review.
-const bool contributionsEnabled = false;
+// data gets collected. Contributions wait for staff review before going live.
+// On since the backend with the review queue was deployed
+// (drugcheck_scraper, migrate/self-hosted). Against an older backend a
+// contributed barcode would go live with no review, so don't point this build
+// at one.
+const bool contributionsEnabled = true;
