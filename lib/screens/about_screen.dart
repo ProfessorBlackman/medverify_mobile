@@ -8,7 +8,7 @@ import '../services/about_service.dart';
 import 'privacy_policy_screen.dart';
 
 const _fdaWebsite = 'https://fdaghana.gov.gh/';
-const _companyWebsite = 'https://versatechq,com/';
+const _companyWebsite = 'https://versatechq.com/';
 const _supportEmail = 'medverify@versatechq.com';
 
 class AboutScreen extends StatefulWidget {
@@ -119,9 +119,10 @@ class _AboutScreenState extends State<AboutScreen> {
         Container(
           width: 96,
           height: 96,
+          // The logo carries its own mint tile and transparent corners, so
+          // the box only casts the shadow; its radius matches the tile's.
           decoration: BoxDecoration(
-            color: AppTheme.primaryGreen,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(21),
             boxShadow: [
               BoxShadow(
                 color: AppTheme.logoColor.withValues(alpha: 0.2),
@@ -172,9 +173,10 @@ class _AboutScreenState extends State<AboutScreen> {
   Widget _buildDescription() {
     return Text(
       'MedVerify helps you verify whether medicines are registered with the '
-      'Ghana Food and Drugs Authority (FDA). You can search teh name, scan a barcode or medicine '
-      'package to compare it against official FDA registration records and '
-      'make more informed decisions about your medication.',
+      'Ghana Food and Drugs Authority (FDA). Search by name or registration '
+      'number, or enter the details on the pack, to compare a medicine '
+      'against official FDA registration records and make more informed '
+      'decisions about your medication.',
       textAlign: TextAlign.center,
       style: GoogleFonts.publicSans(
         fontSize: 15,
@@ -188,8 +190,8 @@ class _AboutScreenState extends State<AboutScreen> {
 
   Widget _buildFeaturesCard() {
     const features = [
-      (Icons.qr_code_scanner, 'Scan medicine barcodes'),
-      (Icons.camera_alt_outlined, 'Scan medicine packaging'),
+      (Icons.search, 'Search by name or registration number'),
+      (Icons.layers_outlined, 'Match on several details at once'),
       (Icons.verified_outlined, 'Verify FDA registration'),
       (Icons.description_outlined, 'View registration details'),
       (Icons.warning_amber_outlined, 'Identify potential issues'),
@@ -695,7 +697,7 @@ class _AboutScreenState extends State<AboutScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Made with ❤️ to help combat counterfeit medicines.',
+            'Made with ❤️ to make Ghana\'s medicine register easy to check.',
             style: GoogleFonts.publicSans(
               fontSize: 12,
               fontStyle: FontStyle.italic,
