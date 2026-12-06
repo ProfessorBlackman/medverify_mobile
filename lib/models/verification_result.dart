@@ -17,6 +17,54 @@ enum VerificationStatus {
   none,
 }
 
+/// Short label for lists (history, recent checks). Says what the *register*
+/// holds — never "verified"/"approved", which read as a claim about the pack
+/// in the user's hand.
+String statusShortLabel(VerificationStatus? status) {
+  switch (status) {
+    case VerificationStatus.verified:
+    case VerificationStatus.valid:
+      return 'Registered';
+    case VerificationStatus.nearExpiry:
+      return 'Registration Nearing Expiry';
+    case VerificationStatus.expired:
+      return 'Registration Expired';
+    case VerificationStatus.recalled:
+      return 'Recalled';
+    case VerificationStatus.unregistered:
+      return 'Not in Register';
+    case VerificationStatus.invalid:
+      return 'Registration Not Valid';
+    case VerificationStatus.pending:
+      return 'Registration Pending';
+    case VerificationStatus.none:
+    case null:
+      return 'Status Unknown';
+  }
+}
+
+/// Green / orange / red / grey grouping for [statusShortLabel].
+enum StatusTone { good, caution, bad, unknown }
+
+StatusTone statusTone(VerificationStatus? status) {
+  switch (status) {
+    case VerificationStatus.verified:
+    case VerificationStatus.valid:
+      return StatusTone.good;
+    case VerificationStatus.nearExpiry:
+    case VerificationStatus.pending:
+      return StatusTone.caution;
+    case VerificationStatus.expired:
+    case VerificationStatus.recalled:
+    case VerificationStatus.unregistered:
+    case VerificationStatus.invalid:
+      return StatusTone.bad;
+    case VerificationStatus.none:
+    case null:
+      return StatusTone.unknown;
+  }
+}
+
 /// Maps the API's `status` string onto [VerificationStatus].
 ///
 /// The wire format is snake_case (`near_expiry`) and the enum is lowerCamel,
@@ -196,7 +244,8 @@ class VerificationResult {
     }
 
     return VerificationResult(
-      status: resolvedStatus ?? VerificationStatus.unregistered,
+      // Unknown wire value → status unknown, never the claim "unregistered".
+      status: resolvedStatus ?? VerificationStatus.none,
       productName: json['product_name'] ?? 'Unknown Product',
       manufacturer: json['manufacturer'] ?? 'Unknown Manufacturer',
       regNumber: json['registration_number'] ?? 'N/A',

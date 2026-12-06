@@ -56,17 +56,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
           // Apply status filter
           if (_selectedStatusFilter != 0) {
             history = history.where((result) {
-              final isVerified =
-                  result.status == VerificationStatus.verified ||
-                  result.status == VerificationStatus.valid;
-              final isWarning =
-                  result.status == VerificationStatus.unregistered ||
-                  result.status == VerificationStatus.recalled ||
-                  result.status == VerificationStatus.nearExpiry;
-
-              if (_selectedStatusFilter == 1) return isVerified;
-              if (_selectedStatusFilter == 2) return !isVerified && !isWarning;
-              if (_selectedStatusFilter == 3) return isWarning;
+              final tone = statusTone(result.status);
+              if (_selectedStatusFilter == 1) return tone == StatusTone.good;
+              if (_selectedStatusFilter == 2) return tone == StatusTone.bad;
+              if (_selectedStatusFilter == 3) {
+                return tone == StatusTone.caution || tone == StatusTone.unknown;
+              }
               return true;
             }).toList();
           }
@@ -144,7 +139,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     const SizedBox(width: 8),
                     FilterChip(
                       label: Text(
-                        'Approved',
+                        'Registered',
                         style: TextStyle(
                           fontSize: 12,
                           color: _selectedStatusFilter == 1
@@ -161,7 +156,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     const SizedBox(width: 8),
                     FilterChip(
                       label: Text(
-                        'Not Approved',
+                        'Not Valid',
                         style: TextStyle(
                           fontSize: 12,
                           color: _selectedStatusFilter == 2
@@ -178,7 +173,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     const SizedBox(width: 8),
                     FilterChip(
                       label: Text(
-                        'Warning',
+                        'Check',
                         style: TextStyle(
                           fontSize: 12,
                           color: _selectedStatusFilter == 3
@@ -345,24 +340,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Widget _buildHistoryItem(BuildContext context, VerificationResult result) {
-    final isVerified =
-        result.status == VerificationStatus.verified ||
-        result.status == VerificationStatus.valid;
-    final isWarning =
-        result.status == VerificationStatus.unregistered ||
-        result.status == VerificationStatus.recalled ||
-        result.status == VerificationStatus.nearExpiry;
-    final isExpired = result.status == VerificationStatus.expired;
-
-    final icon = isVerified
-        ? Icons.check_circle
-        : ((isWarning || isExpired) ? Icons.error : Icons.history);
-
-    final color = isVerified
-        ? AppTheme.primaryGreen
-        : ((isWarning || isExpired)
-              ? AppTheme.warningRed
-              : AppTheme.warningOrange);
+    final tone = statusTone(result.status);
+    final icon = switch (tone) {
+      StatusTone.good => Icons.check_circle,
+      StatusTone.caution || StatusTone.bad => Icons.error,
+      StatusTone.unknown => Icons.history,
+    };
+    final color = switch (tone) {
+      StatusTone.good => AppTheme.primaryGreen,
+      StatusTone.caution => AppTheme.warningOrange,
+      StatusTone.bad => AppTheme.warningRed,
+      StatusTone.unknown => Colors.grey.shade600,
+    };
 
     final isScan = result.source == 'scan';
     final leadingIcon = isScan ? Icons.qr_code_scanner : Icons.search;
@@ -405,11 +394,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  isVerified
-                      ? 'FDA Approved'
-                      : (isWarning
-                            ? 'Not Approved'
-                            : (isExpired ? 'License Expired' : 'Not Approved')),
+                  statusShortLabel(result.status),
                   style: TextStyle(
                     color: color,
                     fontWeight: FontWeight.bold,

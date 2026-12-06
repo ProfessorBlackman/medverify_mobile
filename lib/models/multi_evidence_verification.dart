@@ -4,6 +4,9 @@ enum MultiVerificationState {
   verifiedMatch,
   probableMatch,
   insufficientInformation,
+  // Backend score 20-40: a candidate exists but the evidence barely supports
+  // it. Must never be presented (or saved) as if it were a match.
+  lowConfidenceMatch,
   noReliableMatch,
   noResult,
 }
@@ -21,6 +24,8 @@ MultiVerificationState _parseVerificationState(String raw) {
       return MultiVerificationState.probableMatch;
     case 'INSUFFICIENT_INFORMATION':
       return MultiVerificationState.insufficientInformation;
+    case 'LOW_CONFIDENCE_MATCH':
+      return MultiVerificationState.lowConfidenceMatch;
     case 'NO_RELIABLE_MATCH':
       return MultiVerificationState.noReliableMatch;
     default:

@@ -11,29 +11,18 @@ import '../widgets/dashboard_widgets.dart';
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
-  String _getStatusText(VerificationStatus? status) {
-    switch (status) {
-      case VerificationStatus.verified:
-      case VerificationStatus.valid:
-        return 'Verified';
-      case VerificationStatus.nearExpiry:
-        return 'Nearing Expiry';
-      case VerificationStatus.expired:
-        return 'Expired';
-      default:
-        return 'Unverified';
-    }
-  }
+  String _getStatusText(VerificationStatus? status) => statusShortLabel(status);
 
   Color _getStatusColor(VerificationStatus? status) {
-    switch (status) {
-      case VerificationStatus.verified:
-      case VerificationStatus.valid:
+    switch (statusTone(status)) {
+      case StatusTone.good:
         return AppTheme.primaryGreen;
-      case VerificationStatus.nearExpiry:
+      case StatusTone.caution:
         return AppTheme.warningOrange;
-      default:
+      case StatusTone.bad:
         return AppTheme.warningRed;
+      case StatusTone.unknown:
+        return Colors.grey.shade600;
     }
   }
 
@@ -161,7 +150,8 @@ class DashboardScreen extends StatelessWidget {
                                       'MMM d, h:mm a',
                                     ).format(scan.scannedAt!)
                                   : 'N/A',
-                              isSafe: statusText == 'Verified',
+                              isSafe:
+                                  statusTone(scan.status) == StatusTone.good,
                               imageUrl: scan.imageUrls?.first,
                               statusColor: statusColor,
                               onTap: () {

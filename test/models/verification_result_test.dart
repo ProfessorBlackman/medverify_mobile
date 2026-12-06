@@ -126,14 +126,46 @@ void main() {
       expect(r.status, VerificationStatus.nearExpiry);
     });
 
-    test('an unknown status falls back to unregistered, as before', () {
-      // Long-standing behaviour of this constructor, left as-is; the v2
-      // product card is the surface that must not make that claim.
+    test('an unknown status falls back to none, never unregistered', () {
+      // "Not in the FDA Register" is a claim about the product; a value we
+      // can't parse must not make it.
       final r = VerificationResult.fromJson({
         'status': 'Active',
         'product_name': 'X',
       });
-      expect(r.status, VerificationStatus.unregistered);
+      expect(r.status, VerificationStatus.none);
+    });
+  });
+
+  group('statusShortLabel / statusTone', () {
+    test('only a valid registration reads as good', () {
+      for (final st in VerificationStatus.values) {
+        final good =
+            st == VerificationStatus.valid || st == VerificationStatus.verified;
+        expect(statusTone(st) == StatusTone.good, good, reason: '$st');
+      }
+    });
+
+    test('near expiry is a caution, not "not approved"', () {
+      expect(statusTone(VerificationStatus.nearExpiry), StatusTone.caution);
+      expect(
+        statusShortLabel(VerificationStatus.nearExpiry),
+        'Registration Nearing Expiry',
+      );
+    });
+
+    test('unknown status is never labelled as absent from the register', () {
+      expect(statusTone(VerificationStatus.none), StatusTone.unknown);
+      expect(statusShortLabel(VerificationStatus.none), 'Status Unknown');
+      expect(statusShortLabel(null), 'Status Unknown');
+    });
+
+    test('no label claims verification or approval', () {
+      for (final st in [...VerificationStatus.values, null]) {
+        final label = statusShortLabel(st).toLowerCase();
+        expect(label.contains('verified'), isFalse, reason: '$st');
+        expect(label.contains('approved'), isFalse, reason: '$st');
+      }
     });
   });
 }

@@ -9,6 +9,7 @@ import '../providers/app_provider.dart';
 import '../providers/verification_session_provider.dart';
 import '../services/analytics_service.dart';
 import '../theme.dart';
+import '../utils/variables.dart';
 import '../widgets/confidence_card.dart';
 import '../widgets/evidence_summary_card.dart';
 import '../widgets/location_input_dialog.dart';
@@ -145,13 +146,19 @@ class _VerificationResultV2ScreenState
   static VerificationResult _toVerificationResult(
     MultiVerificationResult result,
   ) {
-    // Use the product with the highest confidence score — matches are already
-    // ranked best-first, so bestMatch is correct. Fall back to unregistered
-    // when the engine found no candidates at all.
-    final product = result.bestMatch?.product;
+    // The best candidate's registration status is only meaningful when the
+    // engine is confident the candidate *is* the user's product. For any
+    // weaker state, saving the candidate's status would put a green
+    // "registered" entry in history for a product we never matched — so the
+    // entry is saved as "status unknown" with no product attached.
+    final state = result.overallState;
+    final isConfidentMatch =
+        state == MultiVerificationState.verifiedMatch ||
+        state == MultiVerificationState.probableMatch;
+    final product = isConfidentMatch ? result.bestMatch?.product : null;
     final status = product != null
         ? _parseProductStatus(product.status)
-        : VerificationStatus.unregistered;
+        : VerificationStatus.none;
     return VerificationResult(
       status: status,
       productName: product?.productName ?? 'Unknown Product',
@@ -181,10 +188,12 @@ class _VerificationResultV2ScreenState
     final savedEntry = await context.read<AppProvider>().addScan(entry);
     if (!mounted) return;
 
-    final location = await showDialog<String>(
-      context: context,
-      builder: (_) => const LocationInputDialog(),
-    );
+    final location = contributionsEnabled
+        ? await showDialog<String>(
+            context: context,
+            builder: (_) => const LocationInputDialog(),
+          )
+        : null;
 
     if (!mounted) return;
     if (location != null && location.isNotEmpty) {
