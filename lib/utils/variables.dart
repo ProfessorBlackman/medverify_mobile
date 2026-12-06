@@ -8,10 +8,10 @@ String backendUrl = "https://medverify-api.twerk.cc";
 // paths are still in place.
 const bool photoAndBarcodeEnabled = false;
 
-// The "Scan Barcode" / "Add Photos" buttons on a result, which is how that
-// data gets collected. Contributions wait for staff review before going live.
-// On since the backend with the review queue was deployed
-// (drugcheck_scraper, migrate/self-hosted). Against an older backend a
-// contributed barcode would go live with no review, so don't point this build
-// at one.
-const bool contributionsEnabled = true;
+// Contributions: the "Scan Barcode" / "Add Photos" buttons on a result and
+// the "Where did you buy this?" pharmacy prompt. Off for the first live
+// version (decided 2026-12-06): photos contributed through the Data Handler
+// had no moderation gate, so contributions come back in a later release once
+// there is one. Turning this on also needs the privacy policy to list
+// contributions again.
+const bool contributionsEnabled = false;

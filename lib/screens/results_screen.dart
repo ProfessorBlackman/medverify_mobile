@@ -55,10 +55,14 @@ class _ResultsScreenState extends State<ResultsScreen> {
   }
 
   Future<void> _showLocationDialog(VerificationResult result) async {
-    final location = await showDialog<String>(
-      context: context,
-      builder: (context) => const LocationInputDialog(),
-    );
+    // The pharmacy prompt is a contribution; with contributions off the
+    // check is still logged, just without a purchase location.
+    final location = contributionsEnabled
+        ? await showDialog<String>(
+            context: context,
+            builder: (context) => const LocationInputDialog(),
+          )
+        : null;
 
     if (location != null && location.isNotEmpty) {
       if (mounted) {
