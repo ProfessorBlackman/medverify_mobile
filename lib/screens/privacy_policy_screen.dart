@@ -176,7 +176,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
               ),
               const SizedBox(height: 12),
               _bodyText(
-                'You must not attempt to bypass security protocols, spoof geolocation data, or submit false information regarding drug prices, images, or pharmacy locations.',
+                'You must not attempt to bypass security protocols, spoof geolocation data, or submit false information.',
               ),
             ],
           ),
@@ -185,14 +185,14 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
           icon: Icons.info_outline,
           title: 'Accuracy Disclaimer',
           child: _bodyText(
-            'Verification results reflect registration data made available by FDA Ghana and community-submitted information. This data may change or contain errors beyond our control. A result on MedVerify is not a guarantee of a product\'s safety, efficacy, or quality, and is not a substitute for professional medical or pharmaceutical advice.',
+            'Verification results reflect registration data made available by FDA Ghana. This data may change or contain errors beyond our control. A result on MedVerify is not a guarantee of a product\'s safety, efficacy, or quality, and is not a substitute for professional medical or pharmaceutical advice.',
           ),
         ),
         _buildCollapsibleSection(
           icon: Icons.campaign_outlined,
           title: 'Reporting Suspicious Medicines',
           child: _bodyText(
-            'Identifying unregistered products is a community effort. If a product is not found in the register or gives you cause for concern, you are encouraged to report it. Sharing accurate prices and pharmacy sources helps other users and makes it easier to see where unregistered products are being sold.',
+            'Identifying unregistered products is a community effort. If a product is not found in the register or gives you cause for concern, you are encouraged to report it to FDA Ghana or through Contact Support.',
           ),
         ),
         _buildCollapsibleSection(
@@ -206,13 +206,10 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
               ),
               const SizedBox(height: 12),
               _buildBulletPoint(
-                'Drug barcodes, search queries, and manual entries for verification.',
+                'The product names and registration numbers you search for.',
               ),
               _buildBulletPoint(
-                'Optional user contributions: drug images, purchase prices, and pharmacy names/locations.',
-              ),
-              _buildBulletPoint(
-                'Approximate location, collected only when you verify a product or submit community data.',
+                'Approximate location, read only when you verify a product and only if you allow it.',
               ),
               _buildBulletPoint(
                 'Device information: app version, operating system, device model, crash logs, and an anonymous device identifier.',
@@ -274,7 +271,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
       children: [
         Center(
           child: Text(
-            'LAST UPDATED: JULY 1, 2026',
+            'LAST UPDATED: DECEMBER 6, 2026',
             style: GoogleFonts.publicSans(
               fontSize: 12,
               fontWeight: FontWeight.w500,
@@ -298,13 +295,13 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
               ),
               const SizedBox(height: 12),
               _buildBulletPoint(
-                'Verification data: barcode scans, search queries, and registration numbers you submit for verification.',
+                'Verification data: the product names and registration numbers you search for, and the result of each check.',
               ),
               _buildBulletPoint(
-                'Optional community contributions: drug images, purchase prices, and pharmacy locations you choose to share.',
+                'Approximate location: read only when you perform a check, and only if you allow location access. It is rounded to about 1 km before it leaves your phone, and turned into a region name, to help identify where unregistered or suspicious products are being reported. You can switch this off with "Share usage analytics" in App Settings.',
               ),
               _buildBulletPoint(
-                'Approximate location: collected only when you perform a check or voluntarily submit community data, to help identify where unregistered or suspicious products are being reported.',
+                'Feedback: if you send us feedback, the message and any name or email address you choose to include.',
               ),
               _buildBulletPoint(
                 'Device information: app version, operating system, device model, crash logs, and an anonymous device identifier, used for security and performance monitoring.',
@@ -323,14 +320,14 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
           icon: Icons.gavel_outlined,
           title: 'Legal Basis',
           child: _bodyText(
-            'We process your information based on your consent (for optional community contributions and location data), our legitimate interest in protecting public health and improving access to regulatory information, and compliance with Ghana\'s Data Protection Act, 2012 (Act 843).',
+            'We process your information based on your consent (for location and usage analytics, which you can switch off in App Settings), our legitimate interest in protecting public health and improving access to regulatory information, and compliance with Ghana\'s Data Protection Act, 2012 (Act 843).',
           ),
         ),
         _buildCollapsibleSection(
           icon: Icons.share_outlined,
           title: 'Information Sharing',
           child: _bodyText(
-            'We do not sell your personal information. We only share information when necessary to provide the service, comply with legal obligations, protect users from fraud, or when required by law.',
+            'We do not sell your personal information. We use these service providers to run the App: Google Firebase (usage analytics and push notifications) and Sentry (crash and error reports). They process data on our behalf. Otherwise we only share information to comply with legal obligations, protect users from fraud, or when required by law.',
           ),
         ),
         _buildCollapsibleSection(
@@ -344,7 +341,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
           icon: Icons.schedule_outlined,
           title: 'Data Retention',
           child: _bodyText(
-            'We retain verification and community-contribution data for as long as necessary to support public health reporting and app functionality, or until you request deletion. Device and crash logs are retained for a limited period for security auditing.',
+            'We retain verification data for as long as necessary to support public health reporting and app functionality, or until you request deletion. Device and crash logs are retained for a limited period for security auditing.',
           ),
         ),
         _buildCollapsibleSection(
@@ -367,7 +364,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
               ),
               _buildBulletPoint('Request correction or deletion of your data.'),
               _buildBulletPoint(
-                'Withdraw consent for optional community contributions or location sharing at any time.',
+                'Withdraw consent for location and usage analytics at any time, using "Share usage analytics" in App Settings.',
               ),
               _buildBulletPoint(
                 'Contact us with any privacy-related request or concern.',
@@ -382,7 +379,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _bodyText(
-                'For privacy-related questions or requests, reach out to our support team.',
+                'For privacy-related questions, or to request access to or deletion of your data, email medverify@versatechq.com or reach out to our support team.',
               ),
               const SizedBox(height: 12),
               _buildContactButton(),
@@ -468,10 +465,10 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
           const SizedBox(height: 12),
           _buildGlanceBullet('We never sell your personal information.'),
           _buildGlanceBullet(
-            'Community contributions (photos, prices, locations) are optional.',
+            'Approximate location (about 1 km) is only read during a check, and you can switch it off in App Settings.',
           ),
           _buildGlanceBullet(
-            'Location is only collected during a check and used to see where unregistered or suspicious products are turning up.',
+            'We use Google Firebase and Sentry to run the App.',
           ),
           _buildGlanceBullet(
             'You can request access to, correction of, or deletion of your data at any time.',

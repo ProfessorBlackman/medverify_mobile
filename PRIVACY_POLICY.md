@@ -1,12 +1,12 @@
 # MedVerify — Privacy Policy
 
-*Last Updated: July 1, 2026*
+*Last Updated: December 6, 2026*
 
 ## Privacy at a Glance
 
 - We never sell your personal information.
-- Community contributions (photos, prices, locations) are optional.
-- Location is only collected during a check and used to see where unregistered or suspicious products are turning up.
+- Approximate location (about 1 km) is only read during a check, and you can switch it off in App Settings.
+- We use Google Firebase and Sentry to run the App.
 - You can request access to, correction of, or deletion of your data at any time.
 - You can reach us anytime through Contact Support.
 
@@ -16,9 +16,9 @@
 
 To verify products and support public health reporting, we collect:
 
-- **Verification data:** barcode scans, search queries, and registration numbers you submit for verification.
-- **Optional community contributions:** drug images, purchase prices, and pharmacy locations you choose to share.
-- **Approximate location:** collected only when you perform a check or voluntarily submit community data, to help identify where unregistered or suspicious products are being reported.
+- **Verification data:** the product names and registration numbers you search for, and the result of each check.
+- **Approximate location:** read only when you perform a check, and only if you allow location access. It is rounded to about 1 km before it leaves your phone, and turned into a region name, to help identify where unregistered or suspicious products are being reported. You can switch this off with "Share usage analytics" in App Settings.
+- **Feedback:** if you send us feedback, the message and any name or email address you choose to include.
 - **Device information:** app version, operating system, device model, crash logs, and an anonymous device identifier, used for security and performance monitoring.
 
 ## 2. How We Use Information
@@ -27,11 +27,11 @@ We use the information above to look products up against FDA Ghana registration 
 
 ## 3. Legal Basis
 
-We process your information based on your consent (for optional community contributions and location data), our legitimate interest in protecting public health and improving access to regulatory information, and compliance with Ghana's Data Protection Act, 2012 (Act 843).
+We process your information based on your consent (for location and usage analytics, which you can switch off in App Settings), our legitimate interest in protecting public health and improving access to regulatory information, and compliance with Ghana's Data Protection Act, 2012 (Act 843).
 
 ## 4. Information Sharing
 
-We do not sell your personal information. We only share information when necessary to provide the service, comply with legal obligations, protect users from fraud, or when required by law.
+We do not sell your personal information. We use these service providers to run the App: Google Firebase (usage analytics and push notifications) and Sentry (crash and error reports). They process data on our behalf. Otherwise we only share information to comply with legal obligations, protect users from fraud, or when required by law.
 
 ## 5. Data Security
 
@@ -39,7 +39,7 @@ Your data is encrypted in transit and at rest using industry-standard protocols.
 
 ## 6. Data Retention
 
-We retain verification and community-contribution data for as long as necessary to support public health reporting and app functionality, or until you request deletion. Device and crash logs are retained for a limited period for security auditing.
+We retain verification data for as long as necessary to support public health reporting and app functionality, or until you request deletion. Device and crash logs are retained for a limited period for security auditing.
 
 ## 7. Children's Privacy
 
@@ -51,12 +51,12 @@ You have the right to:
 
 - Access the personal information we hold about you.
 - Request correction or deletion of your data.
-- Withdraw consent for optional community contributions or location sharing at any time.
+- Withdraw consent for location and usage analytics at any time, using "Share usage analytics" in App Settings.
 - Contact us with any privacy-related request or concern.
 
 ## 9. Contact Information
 
-For privacy-related questions or requests, reach out to our support team at [support@medverify.app](mailto:support@medverify.app).
+For privacy-related questions, or to request access to or deletion of your data, email [medverify@versatechq.com](mailto:medverify@versatechq.com).
 
 ## 10. Changes to This Policy
 

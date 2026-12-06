@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:uuid/uuid.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
@@ -20,35 +21,55 @@ class AnalyticsService {
   FirebaseAnalyticsObserver get observer =>
       FirebaseAnalyticsObserver(analytics: _analytics);
 
-  Future<void> _askPermission() async {
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) return;
-    }
+  static const _prefKey = 'analyticsEnabled';
+
+  /// Whether the user allows usage analytics (on by default; switchable in
+  /// App Settings). Off means: no Firebase events, no location, and no scan
+  /// record mirrored to the backend.
+  Future<bool> isEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_prefKey) ?? true;
   }
 
-  Future<void> init() {
-    return _askPermission();
+  Future<void> setEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_prefKey, enabled);
+    await _analytics.setAnalyticsCollectionEnabled(enabled);
   }
 
-  /// 1. Request Location Permission & Get Coordinates
-  Future<Position?> _getCurrentLocation() async {
-    bool serviceEnabled;
-    LocationPermission permission;
+  /// Applies the stored choice to Firebase. Deliberately does **not** ask for
+  /// location: the privacy policy promises location is only read when the
+  /// user performs a check, so the prompt belongs there.
+  Future<void> init() async {
+    await _analytics.setAnalyticsCollectionEnabled(await isEnabled());
+  }
 
-    serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) return null;
+  /// Approximate position for a check: low accuracy, then rounded to two
+  /// decimal places (~1 km) before it leaves this method. Never precise GPS.
+  Future<({double lat, double lng})?> _getApproximateLocation() async {
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) return null;
 
-    permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) return null;
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        return null;
+      }
+
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.low,
+          timeLimit: Duration(seconds: 10),
+        ),
+      );
+      double round2(double v) => (v * 100).roundToDouble() / 100;
+      return (lat: round2(pos.latitude), lng: round2(pos.longitude));
+    } catch (_) {
+      return null;
     }
-
-    if (permission == LocationPermission.deniedForever) return null;
-
-    return await Geolocator.getCurrentPosition();
   }
 
   // Log a custom event
@@ -69,11 +90,13 @@ class AnalyticsService {
     // the same code and avoids creating a duplicate backend scan record.
     final uniqueCode = const Uuid().v4();
 
-    Position? pos = await _getCurrentLocation();
-    String region = await _getRegion(pos);
-    String userId = await DeviceAuthService.instance.getUserId() ?? '';
+    if (!await isEnabled()) return;
 
-    setUserId(userId);
+    final pos = await _getApproximateLocation();
+    String region = await _getRegion(pos);
+
+    // Region only — coordinates and the device's user id are not sent to
+    // Firebase.
     await _analytics.logEvent(
       name: 'drug_scan',
       parameters: {
@@ -81,10 +104,7 @@ class AnalyticsService {
         'reg_number': regNumber,
         'status': status,
         'source': '$source',
-        'lat': pos?.latitude ?? 0.0,
-        'lng': pos?.longitude ?? 0.0,
         'region': region,
-        'scanned_by': userId,
       },
     );
 
@@ -108,7 +128,7 @@ class AnalyticsService {
     required String regNumber,
     required String status,
     String? source,
-    Position? pos,
+    ({double lat, double lng})? pos,
     required String region,
     required String uniqueCode,
   }) async {
@@ -122,8 +142,8 @@ class AnalyticsService {
           'unique_code': uniqueCode,
           'timestamp': timestamp,
           'reg_number': regNumber,
-          'latitude': pos?.latitude.toString(),
-          'longitude': pos?.longitude.toString(),
+          'latitude': pos?.lat.toString(),
+          'longitude': pos?.lng.toString(),
           'region': region,
           'source': source,
         }),
@@ -136,15 +156,15 @@ class AnalyticsService {
     );
   }
 
-  Future<String> _getRegion(Position? pos) async {
+  Future<String> _getRegion(({double lat, double lng})? pos) async {
     String region = "Unknown";
 
     if (pos != null) {
       try {
         // Reverse geocode the coordinates to get the Region name
         List<Placemark> placemarks = await placemarkFromCoordinates(
-          pos.latitude,
-          pos.longitude,
+          pos.lat,
+          pos.lng,
         );
 
         if (placemarks.isNotEmpty) {
@@ -169,10 +189,5 @@ class AnalyticsService {
     required String value,
   }) async {
     await _analytics.setUserProperty(name: name, value: value);
-  }
-
-  // Log User IDs for cross-platform tracking
-  Future<void> setUserId(String id) async {
-    await _analytics.setUserId(id: id);
   }
 }
