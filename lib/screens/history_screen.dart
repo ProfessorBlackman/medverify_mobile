@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../providers/app_provider.dart';
 import '../models/verification_result.dart';
 import '../theme.dart';
+import '../utils/variables.dart';
 import '../widgets/dashboard_widgets.dart';
 
 class HistoryScreen extends StatefulWidget {
@@ -29,7 +30,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'Scan History',
+          'History',
           style: GoogleFonts.publicSans(
             color: AppTheme.textLight,
             fontSize: 18,
@@ -55,17 +56,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
           // Apply status filter
           if (_selectedStatusFilter != 0) {
             history = history.where((result) {
-              final isVerified =
-                  result.status == VerificationStatus.verified ||
-                  result.status == VerificationStatus.valid;
-              final isWarning =
-                  result.status == VerificationStatus.unregistered ||
-                  result.status == VerificationStatus.recalled ||
-                  result.status == VerificationStatus.nearExpiry;
-
-              if (_selectedStatusFilter == 1) return isVerified;
-              if (_selectedStatusFilter == 2) return !isVerified && !isWarning;
-              if (_selectedStatusFilter == 3) return isWarning;
+              final tone = statusTone(result.status);
+              if (_selectedStatusFilter == 1) return tone == StatusTone.good;
+              if (_selectedStatusFilter == 2) return tone == StatusTone.bad;
+              if (_selectedStatusFilter == 3) {
+                return tone == StatusTone.caution || tone == StatusTone.unknown;
+              }
               return true;
             }).toList();
           }
@@ -107,7 +103,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   });
                 },
                 decoration: InputDecoration(
-                  hintText: 'Search scanned drugs...',
+                  hintText: 'Search your past checks...',
                   prefixIcon: const Icon(Icons.search),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -143,7 +139,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     const SizedBox(width: 8),
                     FilterChip(
                       label: Text(
-                        'Approved',
+                        'Registered',
                         style: TextStyle(
                           fontSize: 12,
                           color: _selectedStatusFilter == 1
@@ -160,7 +156,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     const SizedBox(width: 8),
                     FilterChip(
                       label: Text(
-                        'Not Approved',
+                        'Not Valid',
                         style: TextStyle(
                           fontSize: 12,
                           color: _selectedStatusFilter == 2
@@ -177,7 +173,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     const SizedBox(width: 8),
                     FilterChip(
                       label: Text(
-                        'Warning',
+                        'Check',
                         style: TextStyle(
                           fontSize: 12,
                           color: _selectedStatusFilter == 3
@@ -196,64 +192,65 @@ class _HistoryScreenState extends State<HistoryScreen> {
               ),
               const SizedBox(height: 12),
 
-              // Type Filter Chips
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    FilterChip(
-                      label: Text(
-                        'All Types',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: _selectedTypeFilter == 0
-                              ? Colors.white
-                              : Colors.black,
+              // Type Filter Chips — every entry is a search while scanning is off
+              if (photoAndBarcodeEnabled)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      FilterChip(
+                        label: Text(
+                          'All Types',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: _selectedTypeFilter == 0
+                                ? Colors.white
+                                : Colors.black,
+                          ),
                         ),
+                        selected: _selectedTypeFilter == 0,
+                        onSelected: (selected) =>
+                            setState(() => _selectedTypeFilter = 0),
+                        selectedColor: AppTheme.primaryGreen,
+                        side: BorderSide(color: Colors.transparent),
                       ),
-                      selected: _selectedTypeFilter == 0,
-                      onSelected: (selected) =>
-                          setState(() => _selectedTypeFilter = 0),
-                      selectedColor: AppTheme.primaryGreen,
-                      side: BorderSide(color: Colors.transparent),
-                    ),
-                    const SizedBox(width: 8),
-                    FilterChip(
-                      label: Text(
-                        'Scanned',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: _selectedTypeFilter == 1
-                              ? Colors.white
-                              : Colors.black,
+                      const SizedBox(width: 8),
+                      FilterChip(
+                        label: Text(
+                          'Scanned',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: _selectedTypeFilter == 1
+                                ? Colors.white
+                                : Colors.black,
+                          ),
                         ),
+                        selected: _selectedTypeFilter == 1,
+                        onSelected: (selected) =>
+                            setState(() => _selectedTypeFilter = 1),
+                        selectedColor: AppTheme.primaryGreen,
+                        side: BorderSide(color: Colors.transparent),
                       ),
-                      selected: _selectedTypeFilter == 1,
-                      onSelected: (selected) =>
-                          setState(() => _selectedTypeFilter = 1),
-                      selectedColor: AppTheme.primaryGreen,
-                      side: BorderSide(color: Colors.transparent),
-                    ),
-                    const SizedBox(width: 8),
-                    FilterChip(
-                      label: Text(
-                        'Searched/Manual',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: _selectedTypeFilter == 2
-                              ? Colors.white
-                              : Colors.black,
+                      const SizedBox(width: 8),
+                      FilterChip(
+                        label: Text(
+                          'Searched/Manual',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: _selectedTypeFilter == 2
+                                ? Colors.white
+                                : Colors.black,
+                          ),
                         ),
+                        selected: _selectedTypeFilter == 2,
+                        onSelected: (selected) =>
+                            setState(() => _selectedTypeFilter = 2),
+                        selectedColor: AppTheme.primaryGreen,
+                        side: BorderSide(color: Colors.transparent),
                       ),
-                      selected: _selectedTypeFilter == 2,
-                      onSelected: (selected) =>
-                          setState(() => _selectedTypeFilter = 2),
-                      selectedColor: AppTheme.primaryGreen,
-                      side: BorderSide(color: Colors.transparent),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
 
               const SizedBox(height: 24),
 
@@ -343,24 +340,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Widget _buildHistoryItem(BuildContext context, VerificationResult result) {
-    final isVerified =
-        result.status == VerificationStatus.verified ||
-        result.status == VerificationStatus.valid;
-    final isWarning =
-        result.status == VerificationStatus.unregistered ||
-        result.status == VerificationStatus.recalled ||
-        result.status == VerificationStatus.nearExpiry;
-    final isExpired = result.status == VerificationStatus.expired;
-
-    final icon = isVerified
-        ? Icons.check_circle
-        : ((isWarning || isExpired) ? Icons.error : Icons.history);
-
-    final color = isVerified
-        ? AppTheme.primaryGreen
-        : ((isWarning || isExpired)
-              ? AppTheme.warningRed
-              : AppTheme.warningOrange);
+    final tone = statusTone(result.status);
+    final icon = switch (tone) {
+      StatusTone.good => Icons.check_circle,
+      StatusTone.caution || StatusTone.bad => Icons.error,
+      StatusTone.unknown => Icons.history,
+    };
+    final color = switch (tone) {
+      StatusTone.good => AppTheme.primaryGreen,
+      StatusTone.caution => AppTheme.warningOrange,
+      StatusTone.bad => AppTheme.warningRed,
+      StatusTone.unknown => Colors.grey.shade600,
+    };
 
     final isScan = result.source == 'scan';
     final leadingIcon = isScan ? Icons.qr_code_scanner : Icons.search;
@@ -403,11 +394,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  isVerified
-                      ? 'FDA Approved'
-                      : (isWarning
-                            ? 'Not Approved'
-                            : (isExpired ? 'License Expired' : 'Not Approved')),
+                  statusShortLabel(result.status),
                   style: TextStyle(
                     color: color,
                     fontWeight: FontWeight.bold,

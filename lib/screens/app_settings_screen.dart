@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:medverify_mobile/providers/app_provider.dart';
+import 'package:medverify_mobile/services/analytics_service.dart';
 import 'package:medverify_mobile/theme.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -136,8 +137,8 @@ class AppSettingsScreen extends StatelessWidget {
                 children: [
                   _buildSettingItem(
                     icon: Icons.history,
-                    title: 'Scan History',
-                    subtitle: 'Manage your past scans',
+                    title: 'History',
+                    subtitle: 'Manage your past checks',
                     iconColor: Colors.grey[600]!,
                     iconBgColor: Colors.grey[50]!,
                     onTap: () {
@@ -154,6 +155,8 @@ class AppSettingsScreen extends StatelessWidget {
                   //   iconBgColor: Colors.grey[50]!,
                   //   onTap: () {},
                   // ),
+                  _buildDivider(),
+                  const _AnalyticsToggle(),
                   _buildDivider(),
                   _buildSettingItem(
                     icon: Icons.delete_outline,
@@ -285,7 +288,7 @@ class AppSettingsScreen extends StatelessWidget {
       builder: (context) => AlertDialog(
         title: const Text('Clear All Data?'),
         content: const Text(
-          'This will permanently delete your scan history and reset the app data. This action cannot be undone.',
+          'This will permanently delete your history and reset the app data. This action cannot be undone.',
         ),
         actions: [
           TextButton(
@@ -312,6 +315,61 @@ class AppSettingsScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Opt-out for usage analytics (Firebase events, approximate location and
+/// the scan record sent to MedVerify). Checking a medicine works either way.
+class _AnalyticsToggle extends StatefulWidget {
+  const _AnalyticsToggle();
+
+  @override
+  State<_AnalyticsToggle> createState() => _AnalyticsToggleState();
+}
+
+class _AnalyticsToggleState extends State<_AnalyticsToggle> {
+  bool? _enabled;
+
+  @override
+  void initState() {
+    super.initState();
+    AnalyticsService.instance.isEnabled().then((v) {
+      if (mounted) setState(() => _enabled = v);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SwitchListTile(
+      secondary: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: Colors.grey[50],
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Icon(Icons.analytics_outlined, color: Colors.grey[600]),
+      ),
+      title: Text(
+        'Share usage analytics',
+        style: GoogleFonts.publicSans(
+          fontWeight: FontWeight.w600,
+          fontSize: 15,
+          color: AppTheme.textLight,
+        ),
+      ),
+      subtitle: Text(
+        'Anonymous check counts and approximate area. Checking works either way.',
+        style: GoogleFonts.publicSans(fontSize: 12, color: Colors.grey[500]),
+      ),
+      value: _enabled ?? true,
+      activeThumbColor: AppTheme.primaryGreen,
+      onChanged: _enabled == null
+          ? null
+          : (v) async {
+              setState(() => _enabled = v);
+              await AnalyticsService.instance.setEnabled(v);
+            },
     );
   }
 }

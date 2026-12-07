@@ -265,6 +265,13 @@ void main() {
       ),
     );
     test(
+      'LOW_CONFIDENCE_MATCH',
+      () => expect(
+        parseState('LOW_CONFIDENCE_MATCH'),
+        MultiVerificationState.lowConfidenceMatch,
+      ),
+    );
+    test(
       'NO_RELIABLE_MATCH',
       () => expect(
         parseState('NO_RELIABLE_MATCH'),

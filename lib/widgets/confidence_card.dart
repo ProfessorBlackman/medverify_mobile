@@ -36,6 +36,15 @@ class ConfidenceCard extends StatelessWidget {
           label: 'INSUFFICIENT INFORMATION',
           description: 'Partial evidence — consider adding more images.',
         );
+      case MultiVerificationState.lowConfidenceMatch:
+        return _StateStyle(
+          color: AppTheme.warningRed,
+          bgColor: const Color(0xFFFEF2F2),
+          borderColor: const Color(0xFFFECACA),
+          icon: Icons.warning_amber_outlined,
+          label: 'LOW CONFIDENCE',
+          description: 'The closest record matches poorly — do not rely on it.',
+        );
       case MultiVerificationState.noReliableMatch:
         return _StateStyle(
           color: AppTheme.warningRed,
