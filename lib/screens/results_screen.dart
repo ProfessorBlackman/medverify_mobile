@@ -716,6 +716,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
   }
 
   Widget _buildStatusHeader(BuildContext context, VerificationResult result) {
+    if (result.isCloseMatch) return _buildDidYouMeanHeader(result);
+
     final color = _getStatusColor(result.status);
     final icon = _getStatusIcon(result.status);
     final title = _getStatusTitle(result.status);
@@ -747,6 +749,76 @@ class _ResultsScreenState extends State<ResultsScreen> {
           subtitle,
           style: GoogleFonts.publicSans(color: Colors.grey[600], fontSize: 14),
           textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+
+  // Nothing in the register matched what was typed; the top row is only the
+  // nearest spelling. Its status belongs to that entry, so it is shown as a
+  // labelled fact about the suggestion, not as the headline about the
+  // product in hand — a typo must never read as "Registered".
+  Widget _buildDidYouMeanHeader(VerificationResult result) {
+    final statusColor = _getStatusColor(result.status);
+    return Column(
+      children: [
+        Container(
+          width: 96,
+          height: 96,
+          decoration: BoxDecoration(
+            color: AppTheme.secondaryText.withValues(alpha: 0.1),
+            shape: BoxShape.circle,
+          ),
+          child: const Center(
+            child: Icon(
+              Icons.manage_search,
+              size: 56,
+              color: AppTheme.secondaryText,
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'No exact match',
+          style: GoogleFonts.publicSans(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            color: AppTheme.textLight,
+          ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Did you mean ${result.productName ?? 'this product'}? Check that '
+          'the name and registration number on your pack match before '
+          'relying on the status below.',
+          style: GoogleFonts.publicSans(color: Colors.grey[600], fontSize: 14),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: statusColor.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(_getStatusIcon(result.status), size: 16, color: statusColor),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  'This entry: ${_getStatusTitle(result.status)}',
+                  style: GoogleFonts.publicSans(
+                    color: statusColor,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
