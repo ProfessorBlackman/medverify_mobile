@@ -46,8 +46,12 @@ class _ManualEntryScreenState extends State<ManualEntryScreen> {
       if (results.isNotEmpty) {
         setState(() => _isLoading = false);
         final bestMatch = results.first;
+        // A close match is a suggestion, not the product in hand: history
+        // keeps it as "status unknown" rather than the suggestion's status.
         final resultWithTimestamp = VerificationResult(
-          status: bestMatch.status,
+          status: bestMatch.isCloseMatch
+              ? VerificationStatus.none
+              : bestMatch.status,
           productName: bestMatch.productName,
           manufacturer: bestMatch.manufacturer,
           countryOrigin: bestMatch.countryOrigin,
@@ -62,7 +66,9 @@ class _ManualEntryScreenState extends State<ManualEntryScreen> {
           imageUrls: bestMatch.imageUrls,
           barcode: bestMatch.barcode,
           category: bestMatch.category,
-          message: bestMatch.message,
+          message: bestMatch.isCloseMatch
+              ? 'No exact match for "$query" — closest entry in the register.'
+              : bestMatch.message,
           scannedAt: DateTime.now(),
         );
         context.read<AppProvider>().addScan(resultWithTimestamp);

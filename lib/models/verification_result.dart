@@ -118,6 +118,12 @@ class VerificationResult {
   final String? price;
   final String? source;
 
+  /// Search only: the backend's `match_quality` was "close" — a near
+  /// spelling or a partial registration number, not what was typed. Shown as
+  /// "Did you mean ...?", never as the status of the product in hand. Not
+  /// persisted: a close match is saved to history without its status.
+  final bool isCloseMatch;
+
   VerificationResult({
     this.id,
     this.status,
@@ -139,6 +145,7 @@ class VerificationResult {
     this.scannedAt,
     this.price,
     this.source,
+    this.isCloseMatch = false,
   });
 
   Map<String, dynamic> toMap() {
@@ -267,6 +274,7 @@ class VerificationResult {
           : null,
       price: json['price'],
       source: json['source'],
+      isCloseMatch: json['match_quality'] == 'close',
     );
   }
 
@@ -291,6 +299,7 @@ class VerificationResult {
     DateTime? scannedAt,
     String? price,
     String? source,
+    bool? isCloseMatch,
   }) {
     return VerificationResult(
       id: id ?? this.id,
@@ -313,6 +322,7 @@ class VerificationResult {
       scannedAt: scannedAt ?? this.scannedAt,
       price: price ?? this.price,
       source: source ?? this.source,
+      isCloseMatch: isCloseMatch ?? this.isCloseMatch,
     );
   }
 }

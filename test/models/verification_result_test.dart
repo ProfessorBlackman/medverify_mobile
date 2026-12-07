@@ -168,4 +168,29 @@ void main() {
       }
     });
   });
+
+  group('VerificationResult.fromJson — match quality', () {
+    test('"close" marks a did-you-mean suggestion', () {
+      final r = VerificationResult.fromJson({
+        'status': 'Valid',
+        'match_quality': 'close',
+      });
+      expect(r.isCloseMatch, isTrue);
+    });
+
+    test('"exact", null and absent are not suggestions', () {
+      for (final json in [
+        {'status': 'Valid', 'match_quality': 'exact'},
+        {'status': 'Valid', 'match_quality': null},
+        {'status': 'Valid'},
+      ]) {
+        expect(VerificationResult.fromJson(json).isCloseMatch, isFalse);
+      }
+    });
+
+    test('copyWith keeps it', () {
+      final r = VerificationResult(isCloseMatch: true);
+      expect(r.copyWith(productName: 'x').isCloseMatch, isTrue);
+    });
+  });
 }
