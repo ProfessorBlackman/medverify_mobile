@@ -38,7 +38,7 @@ class HowItWorksScreen extends StatelessWidget {
               ),
             ),
             Text(
-              'Two ways to verify, instantly',
+              'Two ways to check a medicine',
               style: GoogleFonts.publicSans(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
@@ -47,7 +47,7 @@ class HowItWorksScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Choose the method that suits you to check your\nmedication\'s registration status with FDA Ghana.',
+              'Choose the method that suits you to check your\nmedicine\'s registration status with FDA Ghana.',
               textAlign: TextAlign.center,
               style: GoogleFonts.publicSans(
                 fontSize: 14,
@@ -60,7 +60,7 @@ class HowItWorksScreen extends StatelessWidget {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Choose a verification method',
+                  'Choose how to check',
                   style: GoogleFonts.publicSans(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -100,22 +100,25 @@ class HowItWorksScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
+            // Registration status only — see the Accuracy note in README.md.
+            // No contribution steps: contributions are off for v1.
             _buildStep(
-              icon: Icons.verified_user,
-              title: '1. Instant Verification',
+              icon: Icons.fact_check_outlined,
+              title: '1. See the registration status',
               subtitle:
-                  'Receive a green \'Verified\' check or a red \'Warning\' alert if the product is unregistered or expired.',
+                  'Registered, nearing expiry, expired or not in the register, with the registration number and dates. It shows registration only, not whether a pack is genuine.',
             ),
             _buildStep(
-              icon: Icons.local_pharmacy,
-              title: '2. Provide Details',
+              icon: Icons.inventory_2_outlined,
+              title: '2. Compare it with your pack',
               subtitle:
-                  'On the results page, you will be prompted to enter the pharmacy where you bought the drug.',
+                  'Check that the name, registration number and manufacturer on the pack match the record. A mismatch is a warning sign.',
             ),
             _buildStep(
-              icon: Icons.volunteer_activism,
-              title: '3. Help the Community',
-              subtitle: 'Help others by adding the price you bought it at.',
+              icon: Icons.flag_outlined,
+              title: '3. Report anything that looks wrong',
+              subtitle:
+                  'Use "Report an Issue" on the result if something doesn\'t add up.',
               isLast: true,
             ),
             const SizedBox(height: 24),

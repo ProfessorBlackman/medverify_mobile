@@ -57,11 +57,14 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       'description':
           'Look up medicines against the FDA of Ghana\'s register to see whether they are registered and what the record says.',
     },
+    // Contributions are off for v1, so this slide doesn't pitch them; the
+    // "Build a Safer Ghana" slide (assets/images/safer_ghana.png) returns
+    // with them.
     {
-      'image': 'assets/images/safer_ghana.png',
-      'title': 'Build a Safer Ghana',
+      'image': 'assets/images/info_hub.png',
+      'title': 'Know Before You Take It',
       'description':
-          'Contribute to our database by sharing prices and purchase locations to help others find affordable, registered medicines.',
+          'See at a glance whether a registration is valid, expired or not in the register, and find safety tips in the Info Hub.',
     },
   ];
 
