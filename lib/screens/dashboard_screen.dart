@@ -28,6 +28,7 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
       backgroundColor: AppTheme.backgroundLight,
       body: SafeArea(
@@ -170,12 +171,16 @@ class DashboardScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: CustomBottomNavBar(),
-            ),
+            // The body shrinks above the keyboard, so a bar pinned to its
+            // bottom would ride on top of the keyboard while typing. Hide it
+            // until the keyboard closes.
+            if (!keyboardOpen)
+              const Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: CustomBottomNavBar(),
+              ),
           ],
         ),
       ),

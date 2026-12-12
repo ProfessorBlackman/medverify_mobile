@@ -4,7 +4,7 @@
 >
 > It is **not** an authenticity test. A counterfeit carrying a registration number copied from a genuine product will match. See the *Accuracy* section of `README.md`; no copy in this app or its docs may claim more than a register lookup supports.
 
-**Version:** 1.0.1 (`pubspec.yaml` is the source of truth)  
+**Version:** 1.1.0+2 (`pubspec.yaml` is the source of truth)  
 **Platform:** Android & iOS (Flutter)  
 **Backend API:** `https://medverify-api.methuselah.site`  
 **Android Target/Compile SDK:** 36  
